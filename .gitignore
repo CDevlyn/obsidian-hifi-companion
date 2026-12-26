@@ -1,2 +1,20 @@
+# Installed packages and build output
 node_modules/
 main.js
+*.map
+*.log
+
+# Plugin settings and counts
+data.json
+
+# System and editor files
+.DS_Store
+Thumbs.db
+.directory
+*~
+*.swp
+.idea/
+.vscode/
+
+# Release packages
+*.zip
