@@ -122,10 +122,10 @@ body.hf-no-grain .hfc { --hfc-tile: none; }
 @container hfc (max-width: 900px) {
   .hfc > .hfc-board { --hfc-d: min(336px, 100cqw - 100px); width: 100%; max-width: 640px; padding: 19px 16px; margin-block: -10px; } .hfc > .hfc-board.on-page { padding: 0; } .on-page { margin-block: 0; }
   .hfc-rock { width: 96px; } .hfc-switches { justify-self: stretch; justify-content: space-evenly; }
-  /* Wings: the main dial, the switches, then the small dials side by side, then the other four in two columns */
+  /* Wings: the main dial, the small dials side by side under it, the switches, then the other four in two columns */
   .hfc > .hfc-wings.hfc-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 20px; } .hfc-wings :is(.hfc-wing, .hfc-mid) { display: contents; }
-  .hfc-wings .hfc-dial { grid-column: 1 / -1; order: -3; margin: 9px 0 13px; } .hfc-wings .hfc-switches { grid-column: 1 / -1; order: -2; margin-bottom: 4px; } .hfc-wings.on-trim .hfc-switches { margin-inline: 10px; }
-  .hfc-wings :is(.hfc-p-first, .hfc-p-second) { order: -1; gap: 7px; width: 100%; } .hfc-wings .hfc-p-first { grid-column: 1; } .hfc-wings .hfc-p-second { grid-column: 2; } .hfc-wings:not(:has(.hfc-p-second)) .hfc-p-first, .hfc-wings:not(:has(.hfc-p-first)) .hfc-p-second { grid-column: 1 / -1; }
+  .hfc-wings .hfc-dial { grid-column: 1 / -1; order: -3; margin: 9px 0 13px; } .hfc-wings .hfc-switches { grid-column: 1 / -1; order: -1; margin-block: 4px; } .hfc-wings.on-trim .hfc-switches { margin-inline: 10px; }
+  .hfc-wings :is(.hfc-p-first, .hfc-p-second) { order: -2; gap: 7px; width: 100%; } .hfc-wings .hfc-p-first { grid-column: 1; } .hfc-wings .hfc-p-second { grid-column: 2; } .hfc-wings:not(:has(.hfc-p-second)) .hfc-p-first, .hfc-wings:not(:has(.hfc-p-first)) .hfc-p-second { grid-column: 1 / -1; }
   .hfc-wings .hfc-small { width: 118px; height: 118px; }
   .hfc-wings :is(.hfc-p-meter, .hfc-p-lamps, .hfc-p-faders, .hfc-p-note) { width: 100%; max-width: min(270px, 100cqw - 330px); } .hfc-wings .hfc-meter { width: 100%; max-width: 184px; height: auto; aspect-ratio: 176 / 74; } .hfc-wings .hfc-window { width: 100%; max-width: 250px; min-height: 66px; } .hfc-wings .hfc-window-name { font-size: 23px; } .hfc-wings .hfc-slot { width: 28px; height: 70px; } .hfc-wings .hfc-slot::after { bottom: calc(var(--hfc-v) * 59px); } .hfc-wings .hfc-row { width: 100%; }
   .hfc-wings.is-odd > .hfc-wing:last-child > .hfc-inst:last-child:not(.hfc-p-second), .hfc-wings.is-odd:not(:has(.hfc-p-faders, .hfc-p-note)) > .hfc-wing:first-child > .hfc-inst:last-child:not(.hfc-p-first) { grid-column: 1 / -1; }
