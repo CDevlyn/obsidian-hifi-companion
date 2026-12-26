@@ -1,0 +1,131 @@
+/* HiFi Companion: the instruments on the new tab page.
+   Colors, metal, lettering and lamp come from the HiFi theme when it is on. With another theme, the values after each comma are used. */
+
+.empty-state.hfc-on > .empty-state-container { display: none; }
+.hfc-scroll { position: absolute; inset: 0; overflow: auto; scrollbar-gutter: auto; }
+.hfc {
+  --hfc-fm: var(--hf-fm, #f7a746); --hfc-am: var(--hf-am, #86d063); --hfc-red: var(--hf-red, #ff6a52);
+  --hfc-print: var(--hf-print, #ece8df); --hfc-print-2: var(--hf-print-2, #b3aea3); --hfc-glass: var(--hf-glass, #151412);
+  --hfc-ink: var(--hf-ink, var(--text-normal)); --hfc-ink2: var(--hf-ink-2, var(--text-muted)); --hfc-cut: rgba(25, 23, 20, .42);
+  --hfc-metal: var(--hf-face, #d7d6d2); --hfc-metal-hi: var(--hf-face-hi, #f5f4f1); --hfc-tile: var(--hf-metal-tile, none); --hfc-grain: var(--hf-metal-alpha, .8);
+  --hfc-rim: color-mix(in srgb, var(--hfc-metal) 88%, #47433a); --hfc-rim2: #fff;
+  --hfc-dial-font: var(--hf-font-dial, var(--font-interface));
+  container: hfc / inline-size; position: relative; box-sizing: border-box; min-height: 100%; padding: 20px; overflow-x: clip;
+  display: grid; grid-template-columns: minmax(0, 1fr); place-items: center;
+  color: var(--hfc-ink); font-family: var(--hf-font-panel, var(--font-interface)); font-size: 13px; font-weight: 500; font-stretch: 112%; line-height: 1.3; letter-spacing: normal; user-select: none; -webkit-user-select: none;
+}
+.theme-dark .hfc { --hfc-cut: rgba(255, 255, 255, .3); --hfc-metal: var(--hf-face, #2d2c2a); --hfc-metal-hi: var(--hf-face-hi, #45433f); --hfc-grain: var(--hf-metal-alpha, .42); --hfc-rim: color-mix(in srgb, var(--hfc-metal-hi) 96%, #fff); --hfc-rim2: #000; }
+body.hf-no-grain .hfc { --hfc-tile: none; }
+/* HiFi's two dark metals keep a light page in light mode, so the plate needs white lettering */
+.theme-light:is(.hf-metal-gunmetal, .hf-metal-black) .hfc { --hfc-metal: var(--hf-panel); --hfc-metal-hi: var(--hf-panel-hi); --hfc-rim: color-mix(in srgb, var(--hf-panel) 78%, #fff); --hfc-grain: .42; }
+.theme-light:is(.hf-metal-gunmetal, .hf-metal-black) .hfc .on-metal { --hfc-fg: #f1ede4; --hfc-fg2: #cfcac0; --hfc-line: rgba(255, 255, 255, .34); }
+.theme-light:is(.hf-metal-gunmetal, .hf-metal-black) .hfc .on-trim { --hfc-hi: color-mix(in srgb, var(--hf-panel-hi) 50%, #fff); --hfc-face: var(--hf-panel); --hfc-edge: #000; }
+.theme-dark.hf-metal-bright .hfc .on-metal { --hfc-fg2: #dcd6cb; }
+.hfc *, .hfc *::before, .hfc *::after { box-sizing: border-box; }
+.hfc [role="button"] { cursor: pointer; }
+.hfc :focus { outline: none; }
+.hfc :focus-visible { outline: 2px solid var(--hfc-fm); outline-offset: 3px; border-radius: 2px; }
+.hfc .hfc-dial:focus-visible { outline-offset: 12px; border-radius: 50%; }
+.hfc .hfc-dot:focus-visible { outline: none; stroke: #fff; stroke-width: 2; }
+.hfc .does-turn { cursor: grab; } .hfc .does-turn:active { cursor: grabbing; } .hfc .hfc-disc { cursor: default; }
+.hfc svg { display: block; overflow: visible; font-family: var(--hfc-dial-font); }
+.hfc .hfc-ov { position: absolute; inset: 0; width: 100%; height: 100%; } .hfc .hfc-fill { width: 100%; height: 100%; }
+.hfc .mod-fm { --hfc-c: var(--hfc-fm); } .hfc .mod-am { --hfc-c: var(--hfc-am); } .hfc .mod-red { --hfc-c: var(--hfc-red); }
+.hfc-fader.is-empty .hfc-slot { opacity: .45; }
+.hfc-gear { position: absolute; z-index: 2; inset-block-start: 10px; inset-inline-end: 10px; display: flex; padding: 6px; border-radius: 2px; color: var(--hfc-ink2); opacity: 0; transition: opacity .15s; --icon-size: 16px; }
+.hfc-scroll:hover .hfc-gear, .hfc-gear:focus-visible { opacity: .75; } .hfc-gear:hover { opacity: 1; background: var(--background-modifier-hover); }
+
+/* ---- the board the instruments sit on ---- */
+.hfc-board { --hfc-fg: var(--hfc-ink); --hfc-fg2: var(--hfc-ink2); --hfc-line: var(--hfc-cut); position: relative; display: grid; gap: 34px 46px; align-items: center; justify-items: center; padding: 34px 40px; color: var(--hfc-fg); border-radius: 3px; }
+.on-glass { --hfc-fg: var(--hfc-print); --hfc-fg2: var(--hfc-print-2); --hfc-line: rgba(255,255,255,.34); background: linear-gradient(112deg, rgba(255,255,255,.075) 0 24%, transparent 24.2% 31%, rgba(255,255,255,.04) 31.2% 36%, transparent 36.2%), #151412; box-shadow: 0 0 0 1px #000, 0 0 0 3px var(--hfc-rim), inset 0 6px 18px #000, 0 12px 30px rgba(0,0,0,.24); }
+.theme-dark .hfc .on-glass { background: linear-gradient(112deg, rgba(255,255,255,.05) 0 24%, transparent 24.2% 31%, rgba(255,255,255,.028) 31.2% 36%, transparent 36.2%), radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--hfc-fm) 10%, #15140f), #15140f 70%); box-shadow: 0 0 0 1px #000, 0 0 0 2px color-mix(in srgb, var(--hfc-fm) 40%, transparent), 0 0 26px color-mix(in srgb, var(--hfc-fm) 10%, transparent), inset 0 6px 18px #000; }
+.on-panel { --hfc-fg: var(--hfc-print); --hfc-fg2: var(--hfc-print-2); --hfc-line: rgba(255,255,255,.34); background: linear-gradient(#24221f, #1a1917 30%, #1a1917); box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255,255,255,.16), 0 12px 30px rgba(0,0,0,.26); }
+.theme-dark .hfc .on-panel { background: linear-gradient(#262421, #1e1d1a 30%, #1e1d1a); }
+/* a raised strip: bright chamfer, flat metal, dark inner edge, then one even shadow where it meets the page */
+.on-trim { --hfc-hi: #fff; --hfc-face: color-mix(in srgb, var(--hfc-metal) 94%, #5a5446); --hfc-edge: #77736a; --hfc-drop: rgba(40,34,24,.3); box-shadow: 0 0 0 1px rgba(25,23,20,.5), 0 2px 5px 1px rgba(0,0,0,.14), inset 0 0 0 1px var(--hfc-hi), inset 0 0 0 7px var(--hfc-face), inset 0 0 0 8px var(--hfc-edge), inset 0 14px 8px -7px var(--hfc-drop), inset 0 0 0 9px color-mix(in srgb, var(--hfc-drop) 22%, transparent); }
+.on-trim::before { content: ""; position: absolute; inset: 1px; border: 6px solid transparent; background: var(--hfc-tile) 0 0 / 256px 128px border-box; -webkit-mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); opacity: calc(var(--hfc-grain) * .55); pointer-events: none; }
+.theme-dark .hfc .on-trim { --hfc-hi: color-mix(in srgb, var(--hfc-metal-hi) 50%, #fff); --hfc-face: color-mix(in srgb, var(--hfc-metal-hi) 80%, #fff); --hfc-edge: #000; --hfc-drop: rgba(0,0,0,.75); }
+.on-metal { background: linear-gradient(105deg, rgba(255,255,255,calc(var(--hfc-grain) * .34 - .1)), transparent 40%, rgba(255,255,255,calc(var(--hfc-grain) * .3 - .1)) 62%, transparent), var(--hfc-metal); box-shadow: 0 0 0 1px var(--hfc-cut), 0 12px 30px rgba(0,0,0,.24); }
+.on-metal::before { content: ""; position: absolute; inset: 0; background: var(--hfc-tile) 0 0 / 256px 128px; opacity: var(--hfc-grain); pointer-events: none; }
+.hfc-board > * { position: relative; }
+.hfc-wing { display: grid; gap: 30px; justify-items: center; align-content: center; }
+.hfc-mid { display: grid; justify-items: center; }
+
+/* ---- the main dial ---- */
+.hfc-dial { position: relative; width: var(--hfc-d); height: var(--hfc-d); border-radius: 50%; background: var(--hfc-glass); touch-action: none; box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--hfc-rim2), 0 0 0 8px var(--hfc-rim), 0 0 0 9px var(--hfc-rim2), 0 5px 14px 9px rgba(0,0,0,.2), inset 0 6px 16px #000; }
+.theme-dark .hfc .hfc-dial { background: radial-gradient(circle, #15140f 40%, color-mix(in srgb, var(--hfc-fm) 17%, #15140f) 78%, #15140f); box-shadow: 0 0 0 1px #000, 0 0 0 7px var(--hfc-rim), 0 0 0 8px #000, 0 0 40px 8px color-mix(in srgb, var(--hfc-fm) 17%, transparent), inset 0 6px 16px #000; }
+.hfc-ring { position: absolute; inset: 0; border-radius: 50%; transition: transform .35s cubic-bezier(.3,.9,.4,1); } .hfc-ring.is-held { transition: none; }
+.hfc-disc { position: absolute; inset: 30%; border-radius: 50%; overflow: hidden; color: var(--hfc-print); background: conic-gradient(#2b2926, #181715 12%, #34312d 25%, #181715 38%, #2b2926 50%, #181715 62%, #34312d 75%, #181715 88%, #2b2926); box-shadow: 0 0 0 1px #000, 0 2px 8px #000; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 3px; }
+.hfc-hair { position: absolute; left: calc(50% - 1px); width: 2px; background: #fff; pointer-events: none; box-shadow: 0 0 3px rgba(255,255,255,.35); }
+.hfc-disc-sub { font-size: 11px; max-width: 78%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .08em; color: var(--hfc-print-2); }
+.hfc-name { font: 600 20px/1.08 var(--hfc-dial-font); letter-spacing: .015em; max-width: 84%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.hfc-disc .hfc-time { font: 600 44px/1 var(--hfc-dial-font); letter-spacing: .02em; }
+.hfc-half { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.hfc-half:first-child { padding-top: 8%; color: var(--hfc-fm); } .hfc-half:last-child { padding-bottom: 8%; color: var(--hfc-am); } .hfc-half + .hfc-half { border-top: 1px solid rgba(255,255,255,.14); } .hfc-half:hover { background: rgba(255,255,255,.08); }
+.theme-dark .hfc :is(.hfc-half .hfc-name, .hfc-window-name) { text-shadow: 0 0 9px color-mix(in srgb, currentColor 50%, transparent); }
+
+/* ---- small instruments ---- */
+.hfc-lab { display: block; max-width: 210px; text-align: center; font-size: 12.5px; color: var(--hfc-fg); } .hfc-lab-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; overflow-wrap: anywhere; } .hfc-lab-sub { display: block; font-size: 12px; color: var(--hfc-fg2); font-weight: 400; }
+/* the amplifier's bracketed heading */
+.hfc-brk { display: grid; grid-template-columns: 1fr auto 1fr; gap: 9px; align-items: center; width: 100%; font-size: 12.5px; color: var(--hfc-fg); }
+.hfc-brk::before, .hfc-brk::after { content: ""; height: 7px; border-top: 1px solid var(--hfc-line); align-self: end; margin-bottom: 1px; } .hfc-brk::before { border-left: 1px solid var(--hfc-line); } .hfc-brk::after { border-right: 1px solid var(--hfc-line); }
+.hfc-dial, .hfc-inst, .hfc-switches { position: relative; z-index: 1; }
+.hfc-inst { display: grid; gap: 11px; justify-items: center; }
+.hfc-small { position: relative; width: 158px; height: 158px; border-radius: 50%; background: var(--hfc-glass); color: var(--hfc-print); box-shadow: 0 0 0 1px #000, 0 0 0 1.5px var(--hfc-rim2), 0 0 0 5px var(--hfc-rim), 0 0 0 6px var(--hfc-rim2), 0 4px 9px 5px rgba(0,0,0,.18), inset 0 4px 10px #000; margin: 6px; }
+.theme-dark .hfc .hfc-small { background: radial-gradient(circle, #15140f 35%, color-mix(in srgb, var(--hfc-fm) 14%, #15140f) 80%, #15140f); box-shadow: 0 0 0 1px #000, 0 0 0 5px var(--hfc-rim), 0 0 0 6px #000, 0 0 20px 3px color-mix(in srgb, var(--hfc-fm) 12%, transparent), inset 0 4px 10px #000; }
+.hfc-meter { width: 176px; height: 74px; border-radius: 2px; background: var(--hfc-glass); box-shadow: 0 0 0 1px #000, 0 0 0 3px var(--hfc-rim), inset 0 3px 7px #000; overflow: hidden; }
+.theme-dark .hfc .hfc-meter { background: radial-gradient(ellipse at 50% 110%, color-mix(in srgb, var(--hfc-fm) 34%, #14110c), color-mix(in srgb, var(--hfc-fm) 4%, #14110c) 75%); }
+.hfc-p-faders { width: 210px; } .hfc-p-faders .hfc-row { display: grid; grid-template-columns: repeat(7, 1fr); width: 100%; }
+.hfc-fader { display: grid; justify-items: center; gap: 7px; font-size: 11.5px; color: var(--hfc-fg2); }
+.hfc-slot { position: relative; width: 24px; height: 100px; background: linear-gradient(#000 0 0) center / 4px 100% no-repeat, repeating-linear-gradient(var(--hfc-line) 0 1px, transparent 1px 12.4px) 0 0 / 6px 100% no-repeat, repeating-linear-gradient(var(--hfc-line) 0 1px, transparent 1px 12.4px) 100% 0 / 6px 100% no-repeat; }
+.on-glass .hfc-slot, .on-panel .hfc-slot, .theme-dark .hfc .hfc-slot { background-image: linear-gradient(#000 0 0), repeating-linear-gradient(var(--hfc-line) 0 1px, transparent 1px 12.4px), repeating-linear-gradient(var(--hfc-line) 0 1px, transparent 1px 12.4px); }
+.hfc-slot::after { content: ""; position: absolute; left: 1px; right: 1px; height: 11px; bottom: calc(var(--hfc-v) * 89px); border-radius: 1px; background: linear-gradient(#fbfaf7, #c9c6bf 42%, #55524d 47% 53%, #c9c6bf 58%, #8f8c85); box-shadow: 0 0 0 .5px #000, 0 2px 4px rgba(0,0,0,.5); }
+.theme-dark .hfc .hfc-slot::after { filter: brightness(.82); } .hfc-fader:hover, .hfc-fader.is-today { color: var(--hfc-fg); } .hfc-fader.is-today .hfc-slot::after { box-shadow: 0 0 0 .5px #000, 0 0 0 2px var(--hfc-fm), 0 2px 4px rgba(0,0,0,.5); }
+.hfc-p-lamps { width: 210px; } .hfc-p-lamps .hfc-row { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+.hfc-lamp { display: grid; justify-items: center; gap: 7px; font-size: 12px; text-align: center; color: var(--hfc-fg); } .hfc-bulb { width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, var(--hfc-c) 45%, color-mix(in srgb, var(--hfc-c) 55%, #000)); box-shadow: 0 0 0 1.5px #111, 0 0 0 4px #d9d6d0, 0 0 0 5px rgba(0,0,0,.5), 0 0 13px 5px color-mix(in srgb, var(--hfc-c) 45%, transparent); margin: 5px; }
+.hfc-lamp.is-off .hfc-bulb { background: radial-gradient(circle at 40% 35%, #77736b, #34312d 60%); box-shadow: 0 0 0 1.5px #111, 0 0 0 4px #b9b6b0, 0 0 0 5px rgba(0,0,0,.5); } .hfc-count { font: 600 19px/1 var(--hfc-dial-font); display: block; }
+.hfc-window { width: 210px; min-height: 62px; padding: 9px 14px; border-radius: 2px; background: var(--hfc-glass); color: var(--hfc-am); box-shadow: 0 0 0 1px #000, 0 0 0 3px var(--hfc-rim), inset 0 3px 7px #000; display: grid; align-content: center; text-align: center; }
+.hfc-window-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 20px/1.15 var(--hfc-dial-font); letter-spacing: .015em; } .hfc-window-sub { color: var(--hfc-print-2); font-size: 12px; font-weight: 400; } .hfc-window:hover { background: #24211c; }
+.hfc-switches { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 13px 16px 11px; border-radius: 3px; background: #1b1a18; color: var(--hfc-print); box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--hfc-rim), inset 0 6px 8px -6px #000; }
+:is(.on-panel, .on-glass) .hfc-switches { background: none; box-shadow: none; }
+.hfc-rock { display: grid; justify-items: center; gap: 7px; width: 84px; font-size: 12px; text-align: center; } .hfc-hotkey { font-size: 11.5px; color: var(--hfc-print-2); min-height: 15px; font-weight: 400; }
+.hfc-rock-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .hfc-lamp-name { overflow-wrap: anywhere; } .hfc-rock.is-disabled { opacity: .45; cursor: default; }
+.hfc-rocker { width: 23px; height: 32px; border-radius: 2px; background: linear-gradient(#45423d 0 48%, #0a0a09 50% 53%, #2a2824 54%); box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(255,255,255,.13), inset 0 1px 0 rgba(255,255,255,.28); } .hfc-rock:hover { color: var(--hfc-fm); } .hfc-rock:hover .hfc-rocker { background: linear-gradient(#1c1b19 0 46%, #0a0a09 47% 50%, #4a4741 52%); }
+
+/* ---- the two arrangements ---- */
+.hfc-wings { grid-template-columns: minmax(214px, 1fr) auto minmax(214px, 1fr); --hfc-d: 500px; } .hfc-wings.is-solo { grid-template-columns: auto; }
+.hfc-mid { gap: 40px; }
+.hfc-pair { --hfc-d: 452px; padding: 0; gap: 26px; grid-template-columns: auto auto; align-items: stretch; } .hfc-pair.is-solo { grid-template-columns: auto; }
+.hfc-unit { display: grid; justify-items: center; align-content: center; gap: 42px; }
+.hfc-two { grid-template-columns: repeat(2, minmax(210px, auto)); align-items: center; gap: 34px 36px; } .hfc-two .hfc-wing { display: contents; }
+.hfc-two .hfc-p-second { order: 1; } .hfc-two .hfc-p-meter { order: 2; } .hfc-two .hfc-p-faders { order: 3; } .hfc-two .hfc-p-lamps { order: 4; } .hfc-two .hfc-p-note { order: 5; }
+@container hfc (min-width: 900.1px) { .hfc-scroll .hfc > .hfc-pair.hfc-board { background: none; box-shadow: none; } .hfc-scroll .hfc > .hfc-pair::before { display: none; } }
+@container hfc (max-width: 1120px) { .hfc > .hfc-board { zoom: .86; } }
+/* half a window */
+@container hfc (max-width: 900px) {
+  .hfc > .hfc-board { zoom: 1; --hfc-d: min(336px, 100cqw - 268px); width: 100%; max-width: 640px; padding: 19px 16px; margin-block: -10px; } .hfc > .hfc-board.on-page { padding: 0; } .on-page { margin-block: 0; }
+  .hfc-rock { width: 96px; } .hfc-switches { justify-self: stretch; justify-content: space-evenly; }
+  /* Wings: the small dials at 10 and 2, the other four in two columns */
+  .hfc > .hfc-wings.hfc-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px 20px; } .hfc-wings :is(.hfc-wing, .hfc-mid) { display: contents; }
+  .hfc-wings .hfc-dial { grid-area: 1 / 1 / 2 / 3; order: -3; margin: 42px 0 13px; } .hfc-wings.no-dials .hfc-dial { margin-top: 9px; } .hfc-wings .hfc-switches { grid-column: 1 / -1; order: -1; margin-bottom: 4px; } .hfc-wings.on-trim .hfc-switches { margin-inline: 10px; }
+  .hfc-wings :is(.hfc-p-first, .hfc-p-second) { grid-row: 1; align-self: start; width: 124px; gap: 5px; } .hfc-wings .hfc-p-first { grid-column: 1; justify-self: start; } .hfc-wings .hfc-p-second { grid-column: 2; justify-self: end; }
+  .hfc-wings .hfc-small { width: 112px; height: 112px; } .hfc-wings :is(.hfc-p-first, .hfc-p-second) .hfc-lab { line-height: 1.25; width: 92px; } .hfc-wings :is(.hfc-p-first, .hfc-p-second) .hfc-lab-title { -webkit-line-clamp: 2; }
+  .hfc-wings :is(.hfc-p-meter, .hfc-p-lamps, .hfc-p-faders, .hfc-p-note) { width: 100%; max-width: min(270px, 100cqw - 330px); } .hfc-wings .hfc-meter { width: 100%; max-width: 232px; height: auto; aspect-ratio: 176 / 74; } .hfc-wings .hfc-window { width: 100%; max-width: 250px; min-height: 78px; } .hfc-wings .hfc-window-name { font-size: 23px; } .hfc-wings .hfc-slot { width: 28px; height: 84px; } .hfc-wings .hfc-slot::after { bottom: calc(var(--hfc-v) * 73px); } .hfc-wings .hfc-row { width: 100%; }
+  .hfc-wings.is-odd > .hfc-wing:last-child > .hfc-inst:last-child { grid-column: 1 / -1; } .hfc-wings.is-odd > .hfc-wing:last-child > .hfc-p-second:last-child { grid-column: 2; }
+  /* Pair: one unit above, one below, in two rows of three */
+  .hfc > .hfc-pair.hfc-board { grid-template-columns: minmax(0, 1fr); gap: 20px; } .hfc-scroll .hfc > .hfc-pair > .hfc-unit { background: none; box-shadow: none; padding: 0; width: 100%; gap: 28px; grid-template-columns: minmax(0, 1fr); } .hfc-scroll .hfc > .hfc-pair > .hfc-unit::before { display: none; } .hfc-pair .hfc-one { padding-top: 9px; } .hfc-pair .hfc-switches { justify-self: center; }
+  .hfc-pair .hfc-two { gap: 16px; } .hfc-pair .hfc-wing { display: flex; flex-wrap: wrap; justify-content: space-evenly; align-items: center; gap: 14px 12px; width: 100%; } .hfc-pair .hfc-wing:empty { display: none; }
+  .hfc-pair .hfc-small { width: 118px; height: 118px; } .hfc-pair .hfc-inst { gap: 8px; } .hfc-pair .hfc-meter { width: 152px; height: 64px; } .hfc-pair .hfc-slot { height: 70px; } .hfc-pair .hfc-slot::after { bottom: calc(var(--hfc-v) * 59px); } .hfc-pair :is(.hfc-p-faders, .hfc-p-lamps, .hfc-window) { width: 188px; }
+}
+/* a phone */
+@container hfc (max-width: 549px) { .hfc > .hfc-board { --hfc-d: 282px; padding: 14px 12px; margin-inline: -8px; width: calc(100% + 16px); } .hfc-rock { width: 72px; } .hfc-switches { padding-inline: 6px; gap: 2px; flex-wrap: nowrap; }
+  .hfc-wings .hfc-small { width: 94px; height: 94px; } .hfc-wings :is(.hfc-p-first, .hfc-p-second) { width: 106px; } .hfc-wings :is(.hfc-p-first, .hfc-p-second) .hfc-lab { order: -1; width: 112px; min-height: 50px; display: grid; align-content: end; } .hfc-wings .hfc-dial { margin-top: 142px; } .hfc-wings .hfc-meter { max-width: 180px; } .hfc-wings .hfc-slot { width: 22px; } .hfc-wings :is(.hfc-p-lamps, .hfc-p-faders, .hfc-p-note) { max-width: 230px; } }
+@container hfc (max-width: 430px) { .hfc-rock { width: 66px; font-size: 11.5px; } .hfc-hotkey { font-size: 10.5px; padding-inline: 4px; } .hfc-lamp { font-size: 11px; } }
+@container hfc (max-width: 345px) { .hfc-wings .hfc-dial { margin-top: 162px; } .hfc > .hfc-board { padding-inline: 10px; } .hfc-rock { width: 68px; font-size: 11px; } .hfc-wings .hfc-bulb { margin: 4px; } }
+@media (prefers-reduced-motion: reduce) { .hfc-ring { transition: none; } }
+
+/* ---- lists and the settings page ---- */
+.hfc-list-detail { color: var(--text-muted); }
+.hfc-settings .hfc-sub > .setting-item-info { padding-inline-start: 18px; }
+.hfc-settings input.hfc-number { width: 96px; }
+@media (max-width: 500px) { .hfc-settings .hfc-sub > .setting-item-info { padding-inline-start: 0; } }
