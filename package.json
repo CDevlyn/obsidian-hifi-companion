@@ -1,6 +1,6 @@
 {
   "name": "hifi-companion",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "New tab instruments for the HiFi theme in Obsidian",
   "type": "module",

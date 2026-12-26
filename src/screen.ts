@@ -10,6 +10,8 @@ import { daysBetween, Entry } from './vault.ts';
 
 type Press = MouseEvent | KeyboardEvent;
 type Half = { title: string; items: Entry[] };
+// How far the instruments may shrink to fit a low tab before it scrolls instead, and how far they may grow in a large one.
+const SMALLEST = .65, SCROLLED = .85, LARGEST = 1.3, STEP = .025, FULL = 900.1, HALF = 549.1;
 const SLOTS = [-75, -45, -15, 15, 45, 75], BACK_TO_CLOCK = 6000, DAY = 864e5;
 const plural = (n: number, one: string): string => `${num(n)} ${one}${n === 1 ? '' : 's'}`;
 let ids = 0;
@@ -26,15 +28,26 @@ export class Screen implements Ctx {
   private disc: HTMLElement | null = null;
   private halves: [Half | null, Half | null] = [null, null];
 
-  constructor(private plugin: HiFiCompanion, readonly leaf: WorkspaceLeaf, host: HTMLElement) {
+  private sizes: ResizeObserver;
+  private size = '';
+  private lettered = '';
+
+  constructor(private plugin: HiFiCompanion, readonly leaf: WorkspaceLeaf, private host: HTMLElement) {
     this.root = host.createDiv('hfc-scroll');
     host.addClass('hfc-on');
+    host.parentElement?.addClass('hfc-under-bar');
+    this.sizes = new ResizeObserver(() => this.fit());
+    this.sizes.observe(this.root);
     const settle = (): void => { if (this.stale) window.setTimeout(() => this.refresh(), 50); };
     this.root.addEventListener('mouseleave', settle);
     this.root.addEventListener('focusout', settle);
     this.draw();
   }
-  destroy(): void { this.root.win.clearTimeout(this.timer); this.root.parentElement?.removeClass('hfc-on'); this.root.remove(); }
+  destroy(): void {
+    this.root.win.clearTimeout(this.timer); this.sizes.disconnect();
+    this.host.removeClass('hfc-on'); this.host.parentElement?.removeClass('hfc-under-bar');
+    this.root.remove();
+  }
 
   press(el: Element, label: string, run: (e: Press) => void): void {
     el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', label); el.setAttribute('data-tooltip-position', 'none');
@@ -78,10 +91,33 @@ export class Screen implements Ctx {
     }
     this.gear(sc);
     const top = this.root.scrollTop;
-    this.root.replaceChildren(sc);
+    const fit = createDiv('hfc-fit');
+    fit.append(sc);
+    this.root.replaceChildren(fit);
+    this.size = '';
+    this.fit();
     this.root.scrollTop = top;
     this.names();
     this.show();
+  }
+
+  /** Draws the instruments as large as the tab has room for: smaller in a low or narrow tab, larger in a big one. */
+  private fit(): void {
+    const { root } = this, fit = root.firstElementChild as HTMLElement | null, sc = fit?.firstElementChild as HTMLElement | null, size = `${root.offsetWidth} ${root.offsetHeight}`;
+    if (!fit || !sc || this.size === size || !root.offsetWidth || !root.offsetHeight) return;
+    this.size = size;
+    const body = root.doc.body, zoom = parseFloat(getComputedStyle(body).getPropertyValue('--zoom-factor')) || 1, phone = body.hasClass('is-mobile');
+    const least = phone ? 1 : Math.max(.5, Math.min(SMALLEST, SMALLEST / zoom)), room = root.offsetHeight;
+    // the height it takes at this scale, which also decides how wide a layout it gets
+    const tall = (s: number, w: number): number => { sc.setCssStyles({ width: `${w / s}px`, minHeight: '0', transform: s === 1 ? '' : `scale(${s})` }); return sc.offsetHeight * s; };
+    root.removeClass('is-long');
+    const wide = root.clientWidth, floor = wide >= FULL ? FULL : wide >= HALF ? HALF : wide;
+    let s = phone ? 1 : Math.max(1, Math.min(LARGEST, wide / floor)), high = tall(s, wide);
+    while (high > room + .5 && s > least) { s = Math.max(least, Math.round((s - STEP) * 1000) / 1000); high = tall(s, wide); }
+    if (high > room + .5) { root.addClass('is-long'); s = Math.max(s, phone ? 1 : SCROLLED); high = tall(s, root.clientWidth); }
+    const end = root.hasClass('is-long') ? Math.max(high, room) : room;
+    fit.setCssStyles({ height: `${end}px` });
+    sc.setCssStyles({ minHeight: `${end / s}px` });
   }
 
   private gear(parent: HTMLElement): void {
@@ -110,8 +146,10 @@ export class Screen implements Ctx {
   private names(): void {
     const face = this.ring?.querySelector('svg');
     if (!face) return;
-    const ctx = createEl('canvas').getContext('2d'), family = getComputedStyle(face).fontFamily, id = `hfc${ids++}`;
-    if (ctx) ctx.font = `600 17px ${family}`;
+    const { doc } = this.root, ctx = doc.createElement('canvas').getContext('2d'), id = `hfc${ids++}`, font = `600 17px ${getComputedStyle(face).fontFamily}`;
+    if (ctx) ctx.font = font;
+    // until the dial's lettering has loaded, names are measured in a wider font and cut too short: measure them again when it is there
+    if (this.lettered !== font && !doc.fonts.check(font)) void doc.fonts.load(font).then(() => { this.lettered = font; if (this.root.isConnected) this.draw(); }, () => undefined);
     const fit = (s: string): string => { const w = (t: string): number => ctx?.measureText(t).width ?? t.length * 6; if (w(s) <= 70) return s; let t = s; while (t.length > 1 && w(t + '…') > 70) t = t.slice(0, -1); return t.trimEnd() + '…'; };
     const half = (h: Half | null, off: number, color: string, flip: boolean): void => h?.items.forEach((item, i) => {
       const a = off + SLOTS[i], r = flip ? 157 : 147, [x, y] = at(r, flip ? a + 14.6 : a - 14.6, 200), [p, q] = at(r, flip ? a - 14.6 : a + 14.6, 200), path = `${id}-${off}-${i}`;

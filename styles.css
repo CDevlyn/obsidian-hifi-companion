@@ -1,8 +1,19 @@
 /* HiFi Companion: the instruments on the new tab page.
    Colors, metal, lettering and lamp come from the HiFi theme when it is on. With another theme, the values after each comma are used. */
 
-.empty-state.hfc-on > .empty-state-container { display: none; }
-.hfc-scroll { position: absolute; inset: 0; overflow: auto; scrollbar-gutter: auto; }
+/* Obsidian's own new tab steps aside. A theme's styles come after a plugin's, so this must hold whatever a theme says about them. */
+.empty-state.hfc-on > .empty-state-container { display: none !important; }
+/* a tab that has only just opened: Obsidian's own choices wait a moment, and show up after all if the instruments never come */
+.workspace-leaf-content[data-type="empty"] .empty-state:not(.hfc-on) > .empty-state-container { animation: hfc-wait .5s step-end; }
+@keyframes hfc-wait { from, to { opacity: 0; } }
+/* Obsidian lays its new tab over the whole tab, the bar with the note's name included. The instruments start under that bar. */
+.workspace-leaf-content[data-type="empty"] > .view-content:has(> .hfc-on), .view-content.hfc-under-bar { position: relative; padding: 0; overflow: hidden; }
+.empty-state.hfc-on { display: block; inset: 0; width: 100%; height: 100%; }
+.hfc-scroll { position: absolute; inset: 0; overflow: hidden; }
+.hfc-scroll.is-long { overflow-y: auto; }
+/* as large as the instruments end up on the screen; .hfc inside it is drawn at its own size and scaled to this */
+.hfc-fit { position: relative; overflow: clip; min-height: 100%; }
+.hfc-fit > .hfc { position: absolute; inset-block-start: 0; left: 0; transform-origin: 0 0; }
 .hfc {
   --hfc-fm: var(--hf-fm, #f7a746); --hfc-am: var(--hf-am, #86d063); --hfc-red: var(--hf-red, #ff6a52);
   --hfc-print: var(--hf-print, #ece8df); --hfc-print-2: var(--hf-print-2, #b3aea3); --hfc-glass: var(--hf-glass, #151412);
@@ -10,7 +21,7 @@
   --hfc-metal: var(--hf-face, #d7d6d2); --hfc-metal-hi: var(--hf-face-hi, #f5f4f1); --hfc-tile: var(--hf-metal-tile, none); --hfc-grain: var(--hf-metal-alpha, .8);
   --hfc-rim: color-mix(in srgb, var(--hfc-metal) 88%, #47433a); --hfc-rim2: #fff;
   --hfc-dial-font: var(--hf-font-dial, var(--font-interface));
-  container: hfc / inline-size; position: relative; box-sizing: border-box; min-height: 100%; padding: 20px; overflow-x: clip;
+  container: hfc / inline-size; position: relative; box-sizing: border-box; width: 100%; min-height: 100%; padding: 20px; overflow-x: clip;
   display: grid; grid-template-columns: minmax(0, 1fr); place-items: center;
   color: var(--hfc-ink); font-family: var(--hf-font-panel, var(--font-interface)); font-size: 13px; font-weight: 500; font-stretch: 112%; line-height: 1.3; letter-spacing: normal; user-select: none; -webkit-user-select: none;
 }
@@ -100,10 +111,14 @@ body.hf-no-grain .hfc { --hfc-tile: none; }
 .hfc-two { grid-template-columns: repeat(2, minmax(210px, auto)); align-items: center; gap: 34px 36px; } .hfc-two .hfc-wing { display: contents; }
 .hfc-two .hfc-p-second { order: 1; } .hfc-two .hfc-p-meter { order: 2; } .hfc-two .hfc-p-faders { order: 3; } .hfc-two .hfc-p-lamps { order: 4; } .hfc-two .hfc-p-note { order: 5; }
 @container hfc (min-width: 900.1px) { .hfc-scroll .hfc > .hfc-pair.hfc-board { background: none; box-shadow: none; } .hfc-scroll .hfc > .hfc-pair::before { display: none; } }
-@container hfc (max-width: 1120px) { .hfc > .hfc-board { zoom: .86; } }
+/* just wide enough for three columns: the dial gives way, the lettering keeps its size */
+@container hfc (min-width: 900.1px) and (max-width: 1120px) {
+  .hfc > .hfc-wings { column-gap: 24px; padding-inline: 20px; --hfc-d: min(500px, 100cqw - 520px); } .hfc > .hfc-wings.is-solo { --hfc-d: 500px; }
+  .hfc > .hfc-pair { --hfc-d: min(452px, 100cqw - 566px); } .hfc > .hfc-pair.is-solo { --hfc-d: 452px; } .hfc-pair > .hfc-unit { padding-inline: 20px; } .hfc-pair .hfc-switches { gap: 4px; padding-inline: 8px; flex-wrap: nowrap; } .hfc-pair .hfc-rock { width: 78px; }
+}
 /* half a window */
 @container hfc (max-width: 900px) {
-  .hfc > .hfc-board { zoom: 1; --hfc-d: min(336px, 100cqw - 268px); width: 100%; max-width: 640px; padding: 19px 16px; margin-block: -10px; } .hfc > .hfc-board.on-page { padding: 0; } .on-page { margin-block: 0; }
+  .hfc > .hfc-board { --hfc-d: min(336px, 100cqw - 268px); width: 100%; max-width: 640px; padding: 19px 16px; margin-block: -10px; } .hfc > .hfc-board.on-page { padding: 0; } .on-page { margin-block: 0; }
   .hfc-rock { width: 96px; } .hfc-switches { justify-self: stretch; justify-content: space-evenly; }
   /* Wings: the small dials at 10 and 2, the other four in two columns */
   .hfc > .hfc-wings.hfc-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px 20px; } .hfc-wings :is(.hfc-wing, .hfc-mid) { display: contents; }
