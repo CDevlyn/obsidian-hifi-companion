@@ -1,7 +1,7 @@
 {
   "id": "hifi-companion",
   "name": "HiFi Companion",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minAppVersion": "1.11.0",
   "description": "Turns the new tab page into a tuner front: a large dial with the time, recent notes and bookmarks, and smaller instruments for your notes, words and tasks.",
   "author": "CDevlyn",

@@ -2,12 +2,14 @@ import { debounce, MarkdownView, Notice, Plugin, TFile, WorkspaceLeaf } from 'ob
 import { CountData, Counts } from './counts.ts';
 import { DailyState, watchDaily } from './daily.ts';
 import { defaults, Options, withDefaults } from './options.ts';
+import { settingsTab } from './internals.ts';
+import { Lamp } from './lamp.ts';
 import { Screen } from './screen.ts';
 import { CompanionSettings } from './settings.ts';
 import { VaultReader } from './vault.ts';
 
 interface Data { options: Options; counts: CountData; daily: DailyState }
-const DEVICE = 'hifi-companion-device';
+const DEVICE = 'hifi-companion-device', STYLE_SETTINGS = 'obsidian-style-settings';
 
 export default class HiFiCompanion extends Plugin {
   options!: Options;
@@ -17,6 +19,8 @@ export default class HiFiCompanion extends Plugin {
   private screens = new Map<WorkspaceLeaf, Screen>();
   private typedAt = new Map<string, number>();
   private device = '';
+  private lamp!: Lamp;
+  private tab!: CompanionSettings;
 
   get dailyPath(): string { const p = this.options.dailyNote.trim().replace(/^\/+/, ''); return !p || /\.md$/i.test(p) ? p : `${p}.md`; }
 
@@ -31,10 +35,15 @@ export default class HiFiCompanion extends Plugin {
     if (id !== this.device) this.app.saveLocalStorage(DEVICE, this.device);
     this.counts = new Counts(this.data.counts, this.device);
     this.vault = new VaultReader(this.app);
-    this.addSettingTab(new CompanionSettings(this.app, this));
+    this.addSettingTab(this.tab = new CompanionSettings(this.app, this));
+    this.lamp = new Lamp(() => this.options.followClock, () => { if (settingsTab(this.app) === STYLE_SETTINGS || this.app.workspace.getLeavesOfType('style-settings').length) this.tab.showClock(); });
+    this.register(() => this.lamp.stop());
     this.addCommand({ id: 'clear-daily', name: 'Mark the daily note as cleared today', checkCallback: (checking) => { if (!this.app.vault.getFileByPath(this.dailyPath)) return false; if (!checking) this.clearDaily(); return true; } });
     this.app.workspace.onLayoutReady(() => this.start());
   }
+
+  /** Turned on by hand, perhaps because the theme asked for it: then the switch for the clock is the next step. */
+  override onUserEnable(): void { if (this.lamp.wanted && !this.options.followClock) this.tab.showClock(); }
 
   private start(): void {
     const { workspace, vault, metadataCache } = this.app;
@@ -67,10 +76,10 @@ export default class HiFiCompanion extends Plugin {
     let day = new Date().toDateString();
     this.registerInterval(window.setInterval(() => {
       const now = new Date().toDateString();
-      this.place();
+      this.place(); this.lamp.set();
       if (now !== day) { day = now; this.redraw(); } else for (const s of this.screens.values()) s.tick();
     }, 3000));
-    this.registerDomEvent(window, 'focus', () => { if (this.screens.size) this.config(); });
+    this.registerDomEvent(window, 'focus', () => { this.lamp.set(); if (this.screens.size) this.config(); });
   }
 
   override onunload(): void { for (const s of this.screens.values()) s.destroy(); this.screens.clear(); void this.save(); }
@@ -136,7 +145,7 @@ export default class HiFiCompanion extends Plugin {
     const d = (raw && typeof raw === 'object' ? raw : {}) as Partial<Data>;
     return { options: withDefaults(defaults(), d.options), counts: { days: d.counts?.days ?? {}, today: d.counts?.today ?? {} }, daily: { path: '', since: 0, peak: 0, ...d.daily } };
   }
-  optionsChanged(): void { this.data.options = this.options; void this.checkDaily(); this.saveSoon(); this.redraw(); }
+  optionsChanged(): void { this.data.options = this.options; this.lamp.set(); void this.checkDaily(); this.saveSoon(); this.redraw(); }
   async save(): Promise<void> { this.data.options = this.options; await this.saveData(this.data); }
 
   /** Another computer saved this plugin's data and a sync brought it here. */
@@ -145,6 +154,7 @@ export default class HiFiCompanion extends Plugin {
     this.options = this.data.options = d.options;
     if (d.daily.path === this.data.daily.path ? d.daily.since >= this.data.daily.since : !!d.daily.path) this.data.daily = d.daily;
     this.counts.merge(d.counts);
+    this.lamp.set();
     this.redraw();
   }
 }

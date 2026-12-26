@@ -2,7 +2,7 @@
 import { App, PluginSettingTab, Setting, SettingGroup } from 'obsidian';
 import type HiFiCompanion from './main.ts';
 import { defaults, DialKind, DialOptions, LampKind, LampOptions, ListKind, ListOptions } from './options.ts';
-import { findCommand } from './internals.ts';
+import { findCommand, openSettings } from './internals.ts';
 import { CommandModal, PathSuggest } from './pickers.ts';
 
 const LISTS: Record<ListKind, string> = { recent: 'Recent notes', bookmarks: 'Bookmarks', folder: 'Notes in a folder', tag: 'Notes with a tag', none: 'Nothing' };
@@ -11,6 +11,18 @@ const LAMPS: Record<LampKind, string> = { tasks: 'Open tasks', unlinked: 'Unlink
 
 export class CompanionSettings extends PluginSettingTab {
   constructor(app: App, private plugin: HiFiCompanion) { super(app, plugin); }
+
+  private picked = false;
+  /** Opens this page at the switch for the clock and lights it up, until it is turned on or the page is left. */
+  showClock(): void {
+    window.setTimeout(() => {
+      this.picked = true;
+      openSettings(this.app, this.plugin.manifest.id);
+      const row = this.containerEl.querySelector<HTMLElement>('.hfc-picked');
+      row?.scrollIntoView({ block: 'center' });
+      row?.querySelector<HTMLElement>('.checkbox-container')?.focus({ preventScroll: true });
+    }, 0);
+  }
 
   /** Saves and redraws open new tabs. With `again`, this page is drawn again too, because other fields depend on the choice. */
   private changed(again = false): void {
@@ -67,7 +79,13 @@ export class CompanionSettings extends PluginSettingTab {
     containerEl.empty();
     containerEl.addClass('hfc-settings');
 
-    let row = this.group('Layout');
+    let row = this.group('Dial lamp');
+    const body = document.body, elsewhere = body.hasClass('hf-lit-off') ? 'Always off' : body.hasClass('hf-lit-on') ? 'Always on' : '';
+    const clock = row('Follow system clock', `The dials light up at 7 PM and go dark at 7 AM.${elsewhere ? ` To use this, also set Dial lamp to Follow system clock in Style Settings. It is set to ${elsewhere} there now.` : ''}`);
+    this.toggle(clock, o.followClock, (v) => { o.followClock = v; this.picked = false; });
+    clock.settingEl.toggleClass('hfc-picked', this.picked && !o.followClock);
+
+    row = this.group('Layout');
     this.choose(row('Arrangement', 'Wings puts the parts left and right of the dial. Pair puts them in a second unit.'), { wings: 'Wings', pair: 'Pair' }, o.layout, (v) => { o.layout = v; }, false);
     this.choose(row('Surface', 'What the instruments sit on.'), { page: 'Page', glass: 'Glass', panel: 'Black panel', trim: 'Metal trim', metal: 'Brushed metal' }, o.surface, (v) => { o.surface = v; }, false);
 
@@ -79,8 +97,8 @@ export class CompanionSettings extends PluginSettingTab {
     this.source(row, o.down, 'Lower');
 
     row = this.group('Small dials');
-    this.dial(row, o.first, 'First dial', 'At 10 o\'clock in a half pane with Wings.');
-    this.dial(row, o.second, 'Second dial', 'At 2 o\'clock in a half pane with Wings.');
+    this.dial(row, o.first, 'First dial', 'On the left.');
+    this.dial(row, o.second, 'Second dial', 'On the right.');
     if ([o.first, o.second].some((d) => d.on && d.show === 'daily')) {
       this.path(row('Daily note', 'The one note you keep adding to and clear from time to time. Its count starts over when you make the note anew, when most of its text is gone, or when you right-click the dial.'), 'note', o.dailyNote, (v) => { o.dailyNote = v; });
     }
@@ -114,5 +132,5 @@ export class CompanionSettings extends PluginSettingTab {
     row('Reset', 'Puts every part back to how it started. Your counts stay.').addButton((b) => b.setButtonText('Reset').onClick(() => { plugin.options = defaults(); this.changed(true); }));
   }
 
-  override hide(): void { void this.plugin.save(); super.hide(); }
+  override hide(): void { this.picked = false; void this.plugin.save(); super.hide(); }
 }

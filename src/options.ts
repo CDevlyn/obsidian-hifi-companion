@@ -11,6 +11,7 @@ export interface DialOptions { on: boolean; show: DialKind; dailyLimit: number; 
 export interface LampOptions { show: LampKind; folder: string; tag: string }
 
 export interface Options {
+  followClock: boolean;
   layout: 'wings' | 'pair';
   surface: 'page' | 'glass' | 'panel' | 'trim' | 'metal';
   clock: '12' | '24' | 'off';
@@ -31,6 +32,7 @@ const dial = (show: DialKind): DialOptions => ({ on: true, show, dailyLimit: 7, 
 const lamp = (show: LampKind): LampOptions => ({ show, folder: '', tag: '' });
 
 export const defaults = (): Options => ({
+  followClock: false,
   layout: 'wings', surface: 'page', clock: '12',
   up: list('recent'), down: list('bookmarks'),
   dailyNote: 'Daily.md',
