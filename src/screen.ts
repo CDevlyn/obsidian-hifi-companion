@@ -109,7 +109,7 @@ export class Screen implements Ctx {
     const body = root.doc.body, zoom = parseFloat(getComputedStyle(body).getPropertyValue('--zoom-factor')) || 1, phone = body.hasClass('is-mobile');
     const least = phone ? 1 : Math.max(.5, Math.min(SMALLEST, SMALLEST / zoom)), room = root.offsetHeight;
     // the height it takes at this scale, which also decides how wide a layout it gets
-    const tall = (s: number, w: number): number => { sc.setCssStyles({ width: `${w / s}px`, minHeight: '0', transform: s === 1 ? '' : `scale(${s})` }); return sc.offsetHeight * s; };
+    const tall = (s: number, w: number): number => { sc.setCssStyles({ width: `${w / s}px`, minHeight: '', transform: s === 1 ? '' : `scale(${s})` }); return sc.offsetHeight * s; };
     root.removeClass('is-long');
     const wide = root.clientWidth, floor = wide >= FULL ? FULL : wide >= HALF ? HALF : wide;
     let s = phone ? 1 : Math.max(1, Math.min(LARGEST, wide / floor)), high = tall(s, wide);

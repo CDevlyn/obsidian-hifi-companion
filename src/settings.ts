@@ -80,7 +80,7 @@ export class CompanionSettings extends PluginSettingTab {
     containerEl.addClass('hfc-settings');
 
     let row = this.group('Dial lamp');
-    const body = document.body, elsewhere = body.hasClass('hf-lit-off') ? 'Always off' : body.hasClass('hf-lit-on') ? 'Always on' : '';
+    const body = window.document.body, elsewhere = body.hasClass('hf-lit-off') ? 'Always off' : body.hasClass('hf-lit-on') ? 'Always on' : '';
     const clock = row('Follow system clock', `The dials light up at 7 PM and go dark at 7 AM.${elsewhere ? ` To use this, also set Dial lamp to Follow system clock in Style Settings. It is set to ${elsewhere} there now.` : ''}`);
     this.toggle(clock, o.followClock, (v) => { o.followClock = v; this.picked = false; });
     clock.settingEl.toggleClass('hfc-picked', this.picked && !o.followClock);

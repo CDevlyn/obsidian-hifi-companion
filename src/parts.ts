@@ -52,7 +52,7 @@ export function gauge(parent: HTMLElement, name: string, g: Gauge): HTMLElement 
   return el;
 }
 
-export interface Dot { name: string; days: number; when: string; open(e: MouseEvent | KeyboardEvent): void }
+export interface Dot { name: string; days: number; when: string; open: (e: MouseEvent | KeyboardEvent) => void }
 /** A light for each note, placed by its last edit. The pointer goes to the one under the mouse. */
 export function folderDial(parent: HTMLElement, name: string, ctx: Ctx, title: string, sub: string, dots: Dot[], total: number): HTMLElement {
   const el = part(parent, name), face = svg(el.createSpan('hfc-small'), '0 0 200 200');

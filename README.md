@@ -21,7 +21,7 @@ There are two arrangements, Wings and Pair, and five surfaces. Every part except
 
 You need Obsidian 1.11 or later.
 
-1. Download `hifi-companion-1.1.1.zip` from the [latest release](https://github.com/CDevlyn/obsidian-hifi-companion/releases/latest).
+1. Download `hifi-companion-1.1.2.zip` from the [latest release](https://github.com/CDevlyn/obsidian-hifi-companion/releases/latest).
 2. In Obsidian, open **Settings > Community plugins** and turn community plugins on.
 3. Press the folder button beside **Installed plugins**. Your vault's `plugins` folder opens.
 4. Unzip the file there, so that you have a `hifi-companion` folder with `main.js`, `manifest.json` and `styles.css` in it.

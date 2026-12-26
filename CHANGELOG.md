@@ -2,6 +2,10 @@
 
 Dates are in UTC.
 
+## 1.1.2 (2026-12-26)
+
+- Small code changes for Obsidian's code checker. The plugin looks and works the same.
+
 ## 1.1.1 (2026-12-26)
 
 - In a half pane with Wings, the small dials stand between the main dial and the switches.

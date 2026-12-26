@@ -3,7 +3,8 @@ const DAY_FROM = 7, DAY_TO = 19, HERE = 'hifi-companion', CLOCK = 'hifi-clock', 
 export const isDay = (d: Date): boolean => d.getHours() >= DAY_FROM && d.getHours() < DAY_TO;
 
 export class Lamp {
-  private body = document.body;
+  // the main window's page, where the theme and Style Settings keep their settings, whichever window is in front
+  private body = window.document.body;
   private was = this.wanted;
   private seen: MutationObserver;
 

@@ -46,7 +46,7 @@ export const defaults = (): Options => ({
 
 /** Lays saved values over the defaults, so a setting added in a later version starts at its default. */
 export function withDefaults<T>(base: T, saved: unknown): T {
-  if (Array.isArray(base)) return (Array.isArray(saved) ? base.map((b, i) => (typeof saved[i] === typeof b ? saved[i] : b)) : base) as T;
+  if (Array.isArray(base)) return (Array.isArray(saved) ? base.map((b: unknown, i): unknown => { const from: unknown = saved[i]; return typeof from === typeof b ? from : b; }) : base) as T;
   if (base && typeof base === 'object') {
     const from = (saved && typeof saved === 'object' ? saved : {}) as Record<string, unknown>;
     return Object.fromEntries(Object.entries(base).map(([k, v]) => [k, withDefaults(v, from[k])])) as T;

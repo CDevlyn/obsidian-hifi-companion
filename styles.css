@@ -13,7 +13,7 @@
 .hfc-scroll.is-long { overflow-y: auto; }
 /* as large as the instruments end up on the screen; .hfc inside it is drawn at its own size and scaled to this */
 .hfc-fit { position: relative; overflow: clip; min-height: 100%; }
-.hfc-fit > .hfc { position: absolute; inset-block-start: 0; left: 0; transform-origin: 0 0; }
+.hfc-fit > .hfc { position: absolute; inset-block-start: 0; left: 0; min-height: 0; transform-origin: 0 0; }
 .hfc {
   --hfc-fm: var(--hf-dial-fm, #f7a746); --hfc-am: var(--hf-dial-am, #86d063); --hfc-red: var(--hf-red, #ff6a52);
   /* the dial lamp: 1 on, 0 off. HiFi says which; with another theme only the clock does */
